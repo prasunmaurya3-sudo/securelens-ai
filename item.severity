@@ -1,0 +1,340 @@
+
+"use client";
+
+import { useState } from "react";
+
+const sampleFindings = [
+  {
+    id: "SL-101",
+    name: "Content Security Policy review",
+    severity: "High",
+    status: "Open",
+    description: "Review the website Content Security Policy."
+  },
+  {
+    id: "SL-102",
+    name: "Cookie security review",
+    severity: "Medium",
+    status: "Open",
+    description: "Review Secure, HttpOnly and SameSite settings."
+  },
+  {
+    id: "SL-103",
+    name: "Dependency inventory",
+    severity: "Medium",
+    status: "Open",
+    description: "Review installed package versions."
+  },
+  {
+    id: "SL-104",
+    name: "Privacy retention policy",
+    severity: "Low",
+    status: "Open",
+    description: "Document data retention and deletion policies."
+  }
+];
+
+export default function Home() {
+  const [tab, setTab] = useState("Overview");
+  const [domain, setDomain] = useState("");
+  const [authorized, setAuthorized] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [findings, setFindings] = useState(sampleFindings);
+  const [filter, setFilter] = useState("All");
+  const [query, setQuery] = useState("");
+
+  const filtered = findings.filter((item) => {
+    const matchesSeverity =
+      filter === "All" || item.severity === filter;
+    const matchesQuery =
+      item.name.toLowerCase().includes(query.toLowerCase());
+    return matchesSeverity && matchesQuery;
+  });
+
+  function createAssessment() {
+    if (!domain.trim() || !authorized) {
+      setNotice("Enter a domain and confirm authorization first.");
+      return;
+    }
+    setNotice(
+      "Demo assessment created. No network scan was performed."
+    );
+  }
+
+  function resolveFinding(id: string) {
+    setFindings((old) =>
+      old.map((item) =>
+        item.id === id
+          ? { ...item, status: "Resolved" }
+          : item
+      )
+    );
+  }
+
+  return (
+    <main className="app">
+      <aside className="sidebar">
+        <div className="logo">
+          <span>◆</span> SecureLens AI
+        </div>
+
+        <p className="caption">WORKSPACE</p>
+
+        {[
+          "Overview",
+          "Website Scanner",
+          "Code Scanner",
+          "Findings",
+          "Reports",
+          "Assets",
+          "Team & Access",
+          "Settings"
+        ].map((item) => (
+          <button
+            key={item}
+            className={tab === item ? "nav active" : "nav"}
+            onClick={() => {
+              setTab(item);
+              setNotice("");
+            }}
+          >
+            {item}
+          </button>
+        ))}
+
+        <div className="sidebarBottom">
+          <span>SECURELENS AI</span>
+          <small>Defensive security preview</small>
+        </div>
+      </aside>
+
+      <section className="main">
+        <header className="topbar">
+          <span>Security Operations Center</span>
+          <span className="online">● Demo mode</span>
+        </header>
+
+        <div className="content">
+          <div className="heading">
+            <div>
+              <p className="caption">SECURITY WORKSPACE</p>
+              <h1>{tab}</h1>
+              <p className="muted">
+                Manage your defensive security workspace.
+              </p>
+            </div>
+            <span className="pill">MVP PREVIEW</span>
+          </div>
+
+          {notice && (
+            <div className="notice">
+              {notice}
+              <button onClick={() => setNotice("")}>×</button>
+            </div>
+          )}
+
+          {tab === "Overview" && (
+            <>
+              <div className="welcome">
+                <h2>Welcome to SecureLens AI</h2>
+                <p>
+                  Your security operations dashboard.
+                  This preview uses sample information only.
+                </p>
+              </div>
+
+              <div className="cards">
+                <div className="card">
+                  <span>Security score</span>
+                  <h2>78/100</h2>
+                  <small>Illustrative demo score</small>
+                </div>
+                <div className="card">
+                  <span>Open findings</span>
+                  <h2>
+                    {findings.filter(
+                      (f) => f.status === "Open"
+                    ).length}
+                  </h2>
+                  <small>Sample records</small>
+                </div>
+                <div className="card">
+                  <span>Assets</span>
+                  <h2>03</h2>
+                  <small>Example inventory</small>
+                </div>
+              </div>
+
+              <div className="panel">
+                <h3>Recent findings</h3>
+                {findings.slice(0, 4).map((item) => (
+                  <div className="finding" key={item.id}>
+                    <div>
+                      <b>{item.name}</b>
+                      <small>{item.id}</small>
+                    </div>
+                    <span className={"severity " + item.severity}>
+                      {item.severity}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
+          {tab === "Website Scanner" && (
+            <div className="panel scanner">
+              <h2>Website security assessment</h2>
+              <p className="muted">
+                Only assess websites you own or have written
+                permission to assess.
+              </p>
+
+              <label>Website URL</label>
+              <input
+                value={domain}
+                onChange={(e) => setDomain(e.target.value)}
+                placeholder="https://example.com"
+              />
+
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={authorized}
+                  onChange={(e) =>
+                    setAuthorized(e.target.checked)
+                  }
+                />
+                I own this website or have written permission.
+              </label>
+
+              <button className="primary" onClick={createAssessment}>
+                Create demo assessment
+              </button>
+
+              <p className="muted">
+                Demo only: this does not contact or scan the domain.
+              </p>
+            </div>
+          )}
+
+          {tab === "Code Scanner" && (
+            <div className="panel">
+              <h2>Code security review</h2>
+              <p className="muted">
+                Source-code upload and analysis are not enabled yet.
+              </p>
+              <div className="placeholder">
+                <h3>Coming in the next development phase</h3>
+                <p>Dependency checks · Secret detection · Static analysis</p>
+              </div>
+            </div>
+          )}
+
+          {tab === "Findings" && (
+            <div className="panel">
+              <h2>Security findings</h2>
+
+              <div className="filters">
+                <input
+                  placeholder="Search findings..."
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+                <select
+                  value={filter}
+                  onChange={(e) => setFilter(e.target.value)}
+                >
+                  <option>All</option>
+                  <option>Critical</option>
+                  <option>High</option>
+                  <option>Medium</option>
+                  <option>Low</option>
+                </select>
+              </div>
+
+              {filtered.map((item) => (
+                <div className="finding" key={item.id}>
+                  <div>
+                    <b>{item.name}</b>
+                    <small>{item.description}</small>
+                    <small>Status: {item.status}</small>
+                  </div>
+                  <div>
+                    <span className={"severity " + item.severity}>
+                      {item.severity}
+                    </span>
+                    {item.status !== "Resolved" && (
+                      <button
+                        className="resolve"
+                        onClick={() => resolveFinding(item.id)}
+                      >
+                        Resolve
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {tab === "Reports" && (
+            <div className="panel">
+              <h2>Security reports</h2>
+              <p className="muted">
+                Reports will be available after verified scan
+                data and report generation are connected.
+              </p>
+            </div>
+          )}
+
+          {tab === "Assets" && (
+            <div className="panel">
+              <h2>Asset inventory</h2>
+              {["example.com", "customer-portal", "cloud-project"].map(
+                (asset) => (
+                  <div className="finding" key={asset}>
+                    <b>{asset}</b>
+                    <span className="pill">Demo asset</span>
+                  </div>
+                )
+              )}
+            </div>
+          )}
+
+          {tab === "Team & Access" && (
+            <div className="panel">
+              <h2>Team and access</h2>
+              <p className="muted">
+                Owner, Analyst and Auditor role templates.
+                Real authentication is not configured.
+              </p>
+            </div>
+          )}
+
+          {tab === "Settings" && (
+            <div className="panel">
+              <h2>Workspace settings</h2>
+              {[
+                "Authentication and MFA",
+                "Data protection",
+                "Integrations",
+                "Privacy and retention"
+              ].map((item) => (
+                <div className="finding" key={item}>
+                  {item}
+                  <span className="pill">Not configured</span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <footer>
+            SecureLens AI · Defensive security preview ·
+            No live scans or security guarantees
+          </footer>
+        </div>
+      </section>
+    </main>
+  );
+}
